@@ -32,7 +32,7 @@ PORT=53001
 
 ## GitHub 发布和免构建部署
 
-维护者：将**整个项目根目录**推送到自己的 GitHub 仓库（包括 `.github/workflows/publish.yml`，不要上传 `.env` 或 `data/`）。启用 GitHub Actions 并允许工作流发布 Packages 和 Releases。推送版本标签（例如首次发布时执行 `git tag v1.0.0` 和 `git push origin v1.0.0`）后，工作流运行测试，构建 `linux/amd64`、`linux/arm64`，将同一多架构镜像以版本标签和 `latest` 推送到 GHCR，并把两个独立源码 ZIP 附在 Release 中。要允许匿名拉取，请将 GHCR 包的可见性设为 Public。只推送代码不打标签也可用源码部署，但不会触发镜像发布。
+维护者：将**整个项目根目录**推送到自己的 GitHub 仓库（包括 `.github/workflows/publish.yml`，不要上传 `.env` 或 `data/`）。启用 GitHub Actions 并允许工作流发布 Packages 和 Releases。每次推送分支或创建、更新 Pull Request 时，工作流都会运行后端和前端测试。推送版本标签（例如首次发布时执行 `git tag v1.0.0` 和 `git push origin v1.0.0`）后，工作流运行测试，构建 `linux/amd64`、`linux/arm64`，将同一多架构镜像以版本标签和 `latest` 推送到 GHCR，并把两个独立源码 ZIP 附在 Release 中。要允许匿名拉取，请将 GHCR 包的可见性设为 Public。只推送代码不打标签也可用源码部署，但不会触发镜像发布。
 
 用户：`uname -m` 显示 `x86_64` 选 AMD64，`aarch64` 选 ARM64。这两个版本的 Python 代码一致，源码包的 Compose 文件锁定不同目标平台。仓库根目录的 Compose 则默认使用服务器原生平台。在完整仓库运行 `python scripts/package_sources.py` 可重新生成 `dist/` 下的两个包。
 

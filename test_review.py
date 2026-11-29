@@ -63,6 +63,28 @@ class ArrangementTests(unittest.TestCase):
 
 
 class RegressionTests(unittest.TestCase):
+    def test_skipping_a_failed_extraction_clears_the_error(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.object(settings, 'SETTINGS_FILE', Path(directory)/'model.json'))
+        token = workflow.create()
+        self.addCleanup(workflow.release, token)
+        raw = '一段测试原文。'.encode()
+        workflow.upload(token, io.BytesIO(raw), len(raw), 'book.txt')
+
+        def fail_model(*args):
+            raise ValueError('模型暂不可用')
+
+        with patch.object(engine, 'configured_model', return_value=fail_model):
+            workflow.action(token, dict(step='extract', mode='generate'))
+            self.assertTrue(workflow.model_slot.acquire(timeout=3))
+            workflow.model_slot.release()
+        self.assertTrue(workflow.view(token)['failed'])
+        review = workflow.action(token, dict(step='extract', mode='skip'))
+        self.assertEqual(review['step'], 'world')
+        self.assertFalse(review['failed'])
+        opening = workflow.action(token, dict(step='world', mode='confirm', entries=[]))
+        self.assertFalse(opening['failed'])
+
     def test_release_stops_following_segments_and_frees_slot(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.object(settings, 'SETTINGS_FILE', Path(directory)/'model.json'))

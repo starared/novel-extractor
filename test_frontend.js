@@ -20,11 +20,18 @@ test('failed generation preserves edits; successful generation replaces them',()
   const ctx=harness();
   ctx.$('opening').value='手工开场';ctx.$('description').value='手工描述';
   ctx.show({...state(),failed:true});
+  assert.equal(ctx.$('taskState').textContent,'开场白生成失败');
   assert.equal(ctx.$('opening').value,'手工开场');
   assert.equal(ctx.project.description,'手工描述');
   ctx.show({...state(),failed:false});
   assert.equal(ctx.$('opening').value,'服务端文本');
   assert.equal(ctx.$('description').value,'服务端描述');
+});
+test('failed world operations report the world step',()=>{
+  const ctx=harness();
+  ctx.show({...state(),step:'world',failed:true,message:'编排服务不可用'});
+  assert.equal(ctx.$('taskState').textContent,'世界书处理失败');
+  assert.match(ctx.$('nextAction').textContent,/编排服务不可用/);
 });
 test('polling recovers after more than four connection failures without resubmitting',async()=>{
   let calls=0;
