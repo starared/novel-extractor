@@ -159,7 +159,7 @@ def advance(f, decision, message):
         f['file'] = None
     record(f, message)
     f['history'] = f['history'] + [dict(step=f['step'], decision=decision)]
-    f.update(step=STEPS[STEPS.index(f['step']) + 1], status='waiting', message=message, touched=time.monotonic())
+    f.update(step=STEPS[STEPS.index(f['step']) + 1], status='waiting', failed=False, message=message, touched=time.monotonic())
 
 
 def upload(token, stream, size, filename):
@@ -305,7 +305,7 @@ def action(token, data):
                 f.update(opening='', description='')
             advance(f, '跳过', '已跳过此节点。')
         elif step == 'world' and mode == 'retry' and f['file'] is not None:
-            f.update(step='extract', regenerate=True, message='调整类别或提取重点，然后重新提取。')
+            f.update(step='extract', failed=False, regenerate=True, message='调整类别或提取重点，然后重新提取。')
         elif step == 'world' and mode == 'confirm':
             validate_rows(data.get('entries'))
             f['entries'] = data['entries']

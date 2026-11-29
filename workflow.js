@@ -200,7 +200,8 @@ function show(state){
   const failedGeneration=state.failed || state.status==='waiting' && state.step==='extract' &&
     /模型未返回有效 JSON|模型服务返回 HTTP|无法连接模型|没有取得可回溯|节点失败/.test(state.message);
   if(failedGeneration){
-    $('taskState').textContent='提取失败 · 本次未生成新的世界书条目';
+    const failureLabels={extract:'提取失败 · 本次未生成新的世界书条目',world:'世界书处理失败',opening:'开场白生成失败'};
+    $('taskState').textContent=failureLabels[state.step]||'操作失败';
     $('nextAction').textContent=state.message+(/过滤|拒绝/.test(state.message)?'。上游未提供具体触发规则。':'。请展开运行日志查看对应请求。');
   }
   $('receipt').hidden=!state.source;
